@@ -28,6 +28,16 @@ var defaultCerts = [
     grade: "7.2 CGPA",
     status: "Revoked",
     hideGrade: false
+  },
+  {
+    id: "CERT-104",
+    name: "Ananya Gupta",
+    regNo: "12618052",
+    course: "B.Tech CSE",
+    date: "2026-08-01",
+    grade: "8.9 CGPA",
+    status: "Pending",
+    hideGrade: false
   }
 ];
 
@@ -47,6 +57,16 @@ var loggedIn = false;
 function saveToStorage() {
   localStorage.setItem("certs", JSON.stringify(certs));
   localStorage.setItem("logs", JSON.stringify(logs));
+}
+
+function getStatusClass(status) {
+  if (status === "Revoked") {
+    return "status-revoked";
+  }
+  if (status === "Pending") {
+    return "status-pending";
+  }
+  return "status-valid";
 }
 
 function addLog(activity, ref, details) {
@@ -88,7 +108,7 @@ function verifyCert() {
 
   var found = null;
   for (var i = 0; i < certs.length; i++) {
-    if (certs[i].id === enteredId) {
+    if (certs[i].id.toUpperCase() === enteredId) {
       found = certs[i];
       break;
     }
@@ -105,6 +125,7 @@ function verifyCert() {
     gradeDisplay = "Hidden due to privacy setting";
   }
 
+  var statusClass = getStatusClass(found.status);
   var qrLink = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + found.id;
 
   output.innerHTML =
@@ -115,7 +136,7 @@ function verifyCert() {
     "<p><b>Course:</b> " + found.course + "</p>" +
     "<p><b>Issue Date:</b> " + found.date + "</p>" +
     "<p><b>Grade / CGPA:</b> " + gradeDisplay + "</p>" +
-    "<p><b>Status:</b> " + found.status + "</p>" +
+    "<p><b>Status:</b> <span class='" + statusClass + "'>" + found.status + "</span></p>" +
     "<p><b>QR Code:</b><br><img src='" + qrLink + "' alt='QR Code'></p>";
 
   addLog("Verify", found.id, "Checked certificate (" + found.status + ")");
@@ -162,7 +183,12 @@ function addCertificate(event) {
   var status = document.getElementById("stuStatus").value;
   var hideGrade = document.getElementById("hideGradeCheck").checked;
 
-  var newId = "CERT-" + (101 + certs.length);
+  if (name === "" || regNo === "" || course === "" || date === "" || grade === "") {
+    document.getElementById("addMsg").innerHTML = "<span class='red-text'>Please fill all required fields.</span>";
+    return;
+  }
+
+  var newId = ("CERT-" + (101 + certs.length)).toUpperCase();
 
   certs.push({
     id: newId,
@@ -187,13 +213,14 @@ function showCerts() {
 
   for (var i = 0; i < certs.length; i++) {
     var c = certs[i];
+    var statusClass = getStatusClass(c.status);
     var row =
       "<tr>" +
       "<td>" + c.id + "</td>" +
       "<td>" + c.name + "</td>" +
       "<td>" + c.regNo + "</td>" +
       "<td>" + c.course + "</td>" +
-      "<td>" + c.status + "</td>" +
+      "<td><span class='" + statusClass + "'>" + c.status + "</span></td>" +
       "<td><button class='small-btn' onclick='quickCheck(\"" + c.id + "\")'>Verify</button></td>" +
       "</tr>";
     tbody.innerHTML += row;
