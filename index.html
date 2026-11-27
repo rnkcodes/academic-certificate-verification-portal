@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Academic Certificate Verification Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Academic Certificate Verification Portal</h1>
+    <p>Verify and manage official student certificates</p>
+  </header>
+
+  <nav>
+    <button onclick="showPage('verifyBox')">Verify Certificate</button>
+    <button onclick="showPage('issuerBox')">Issuer Login</button>
+    <button onclick="showPage('recordsBox')">All Certificates</button>
+    <button onclick="showPage('auditBox')">Audit Log</button>
+  </nav>
+
+  <main>
+
+    <!-- Verify Certificate Section -->
+    <section id="verifyBox" class="box">
+      <h2>Verify Certificate</h2>
+      <p>Enter a Certificate ID to check if the certificate is real.</p>
+
+      <label for="certInput">Certificate ID:</label>
+      <input type="text" id="certInput" placeholder="Example: CERT-101">
+      <button onclick="verifyCert()">Check Certificate</button>
+
+      <p class="small-note">Try: CERT-101, CERT-102, CERT-103</p>
+
+      <div id="verifyOutput" class="output-box"></div>
+    </section>
+
+    <!-- Issuer Login and Form Section -->
+    <section id="issuerBox" class="box" style="display: none;">
+      <h2>Issuer Portal</h2>
+
+      <div id="loginFormArea">
+        <p>Login to add a new certificate.</p>
+        <form onsubmit="loginIssuer(event)">
+          <label for="userInput">Username:</label>
+          <input type="text" id="userInput" placeholder="admin" required>
+
+          <label for="passInput">Password:</label>
+          <input type="password" id="passInput" placeholder="1234" required>
+
+          <button type="submit">Login</button>
+        </form>
+        <p class="small-note">Demo login -> Username: admin | Password: 1234</p>
+        <p id="loginMsg" class="red-text"></p>
+      </div>
+
+      <div id="createCertArea" style="display: none;">
+        <p><b>Logged in as Issuer</b> <button onclick="logoutIssuer()" class="small-btn">Logout</button></p>
+        <hr>
+        <h3>Add New Certificate</h3>
+
+        <form onsubmit="addCertificate(event)">
+          <label for="stuName">Student Name:</label>
+          <input type="text" id="stuName" required>
+
+          <label for="stuReg">Registration Number:</label>
+          <input type="text" id="stuReg" required>
+
+          <label for="stuCourse">Course Name:</label>
+          <input type="text" id="stuCourse" required>
+
+          <label for="stuDate">Issue Date:</label>
+          <input type="date" id="stuDate" required>
+
+          <label for="stuGrade">Grade / CGPA:</label>
+          <input type="text" id="stuGrade" required>
+
+          <label for="stuStatus">Status:</label>
+          <select id="stuStatus">
+            <option value="Valid">Valid</option>
+            <option value="Pending">Pending</option>
+            <option value="Revoked">Revoked</option>
+          </select>
+
+          <br><br>
+          <label>
+            <input type="checkbox" id="hideGradeCheck">
+            Hide Grade / CGPA in public check (Privacy)
+          </label>
+          <br><br>
+
+          <button type="submit">Save Certificate</button>
+        </form>
+
+        <p id="addMsg" class="green-text"></p>
+      </div>
+    </section>
+
+    <!-- All Certificates Table -->
+    <section id="recordsBox" class="box" style="display: none;">
+      <h2>All Certificates</h2>
+      <p>List of certificates in the system.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Cert ID</th>
+            <th>Name</th>
+            <th>Reg No</th>
+            <th>Course</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="certTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Audit Log Table -->
+    <section id="auditBox" class="box" style="display: none;">
+      <h2>Audit Log</h2>
+      <p>History of checks, logins, and new certificates.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Activity</th>
+            <th>ID / User</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="auditTableBody"></tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Academic Certificate Verification Portal</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
